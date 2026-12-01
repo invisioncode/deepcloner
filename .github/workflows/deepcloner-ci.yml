@@ -31,7 +31,7 @@ jobs:
         run: |
           for f in scripts/*.mjs extension/*.js; do node --check "$f" || exit 1; done
       - run: python browser-extension/build.py --out "$RUNNER_TEMP/deepcloner-extensions"
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: extension-packages-py${{ matrix.python }}
           path: ${{ runner.temp }}/deepcloner-extensions/*.zip
