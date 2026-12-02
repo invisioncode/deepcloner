@@ -30,7 +30,7 @@ jobs:
           GITLEAKS_CONFIG: .gitleaks.toml
         with:
           args: "--report-format sarif --report-path gitleaks.sarif"
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: gitleaks-sarif
@@ -79,7 +79,7 @@ jobs:
             echo "Semgrep failed (sarif_rc=$SARIF_RC, json_rc=$JSON_RC)"
             exit 1
           fi
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: semgrep-reports
@@ -116,7 +116,7 @@ jobs:
           output: trivy-results.sarif
           severity: CRITICAL,HIGH
           exit-code: '1'
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: trivy-reports
@@ -180,7 +180,7 @@ jobs:
           else
             echo '{"status":"NOT_APPLICABLE","reason":"No package-lock.json in repository"}' > npm-audit.json
           fi
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: dependency-audit-reports
@@ -259,7 +259,7 @@ jobs:
           if failed:
               sys.exit(1)
           PY
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: security-qa-gate-report

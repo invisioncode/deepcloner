@@ -49,7 +49,7 @@ jobs:
           if gate.get("overallStatus") != "PASS":
               sys.exit(1)
           PY
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: benchmark-saucedemo-evidence
@@ -126,7 +126,7 @@ jobs:
           if violations_total > 0:
               raise SystemExit(1)
           PY
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: benchmark-saucedemo-axe
@@ -165,7 +165,7 @@ jobs:
           sleep 2
           npx --no-install lhci collect --url=http://127.0.0.1:4178/ --numberOfRuns=1 --chromePath="$CHROME_PATH" --settings.chromeFlags="--no-sandbox --headless"
           npx --no-install lhci assert --assertions.categories:accessibility='["error",{"minScore":0.9}]' --assertions.categories:best-practices='["error",{"minScore":0.9}]'
-      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
         with:
           name: benchmark-saucedemo-lighthouse
