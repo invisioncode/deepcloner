@@ -1,3 +1,24 @@
+## [Unreleased] — Comprehensive Skill Intelligence Upgrade
+
+### Added
+- `docs/architecture/current-state-audit.md` and `benchmark/baselines/v1.6.1-baseline.json`: Audited repository state and pre-upgrade baseline metrics.
+- `scripts/evidence_engine.py`: Unified `deepcloner-evidence-map/v2` Evidence ID traceability, auditable confidence rubric (`VERIFIED`/`INFERRED`/`UNKNOWN`/`CONFLICTED`), conflict detection, and shared secret/PII redaction (`evidence-map.json`, `evidence-report.md`, `confidence-report.md`).
+- `scripts/discovery_engine.py`: Sitemap + bounded BFS multi-route discovery, dynamic route inference, template/duplicate detection, and route coverage reporting (`routes-map.md`, `route-graph.json`, `page-inventory.json`, `discovery-report.md`).
+- `scripts/interaction_engine.py`: Safe UI interaction state-machine modeling (`OBSERVED`/`EXPECTED`/`UNVERIFIED`) and observed-only test case synthesis (`interaction-map.md`, `interaction-states.json`, `user-flows.md`, `interaction-test-cases.json`).
+- `scripts/auth_session_engine.py`: External authorized session route analysis, role UI/timeout detection, CAPTCHA/MFA refusal, and `UNKNOWN / NOT_ACCESSIBLE` gating.
+- `scripts/network_intel.py`: Secret-safe REST/GraphQL/WebSocket inspection, dependency mapping, and backend strategy options (`network-analysis.md`, `api-inventory.json`, `data-dependency-map.json`).
+- `scripts/design_intel.py` & `adapters/design-profiles/registry.json`: Structured `DESIGN.md` & token extractor with strict **Mode A (`faithful`)** vs **Mode B (`design_inspired`)** isolation and conditional `preview.html`/`preview-dark.html`.
+- `scripts/a11y_perf_intel.py`: Semantic HTML/ARIA/focus/WCAG contrast and Core Web Vitals/bundle/lazy-load/render-blocking/cache auditing (`accessibility-report.md`, `performance-report.md`).
+- `scripts/architecture_intel.py`: Existing codebase framework, routing, state store, and reuse inspector (`architecture.md`, `architecture-blueprint.json`).
+- `scripts/autonomous_qa.py`, `scripts/agent_runtime.py`, `adapters/shared-protocol.md`, `scripts/output_contract.py`: Bounded QA repair orchestrator, 12-host capability/fallback protocol, and standardized `deepcloner-output/` contract validator.
+- Progressive modular references (`references/evidence-confidence.md`, `references/discovery-interaction-auth.md`, `references/design-intelligence.md`, `references/architecture-autonomous-qa.md`, `references/output-contract.md`) and 10-archetype `benchmark/` suite + Codex review pack.
+
+### Changed
+- Extended `scripts/asset_pipeline.py` and `scripts/evidence_completeness.py` for full media (`image`/`svg`/`icon`/`video`/`font`), lazy/responsive/ratio checks, touch targets, sticky elements, and horizontal overflow.
+- Extended `scripts/device_profiles.py` (`laptop` profile) and `scripts/adaptive_ui.py` (`device-matrix.json`, `responsive-spec.md`, `responsive-report.md`).
+- Upgraded `scripts/component_visual_diff.py` with perceptual dHash similarity and 10-category visual root-cause reporting (`visual-regression.json`, `visual-diff-report.md`, `visual-root-cause.md`).
+- Updated `SKILL.md`, `ARCHITECTURE.md`, `scripts/build_distributions.py`, `scripts/validate_packages.py`, and `universal_installer.py` to bundle and validate all upgraded modules and progressive references cleanly while preserving version `1.6.1`.
+
 ## [1.6.1] — Codex Plugin Manifest Hotfix — 2026-12-03
 
 ### Fixed

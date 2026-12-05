@@ -1,0 +1,29 @@
+{
+  "schema": "deepcloner-benchmark-dataset/v1",
+  "archetypes": [
+    {"id": "01-landing", "category": "landing", "expectedTemplates": ["landing"], "expectedMinRoutes": 2},
+    {"id": "02-corporate", "category": "corporate", "expectedTemplates": ["landing", "form", "article_or_detail"], "expectedMinRoutes": 3},
+    {"id": "03-ecommerce", "category": "ecommerce", "expectedTemplates": ["landing", "list_catalog", "article_or_detail"], "expectedMinRoutes": 5},
+    {"id": "04-saas-dashboard", "category": "saas_dashboard", "expectedTemplates": ["dashboard"], "expectedMinRoutes": 2},
+    {"id": "05-authenticated-app", "category": "authenticated_app", "expectedTemplates": ["landing", "auth_gate"], "expectedMinRoutes": 3},
+    {"id": "06-content-heavy", "category": "content_heavy", "expectedTemplates": ["list_catalog", "article_or_detail"], "expectedMinRoutes": 3},
+    {"id": "07-multilingual", "category": "multilingual", "expectedTemplates": ["landing"], "expectedMinRoutes": 3},
+    {"id": "08-responsive-adaptive", "category": "responsive_adaptive", "expectedTemplates": ["landing"], "expectedMinRoutes": 2},
+    {"id": "09-interactive-spa", "category": "interactive_spa", "expectedTemplates": ["landing"], "expectedMinRoutes": 2},
+    {"id": "10-complex-multi-route", "category": "complex_multi_route", "expectedTemplates": ["landing", "dashboard", "article_or_detail"], "expectedMinRoutes": 6}
+  ],
+  "metricThresholds": {
+    "routeCoverageMin": 0.85,
+    "pageTemplateCoverageMin": 1.0,
+    "interactionCoverageMin": 0.70,
+    "visualSimilaritySsimMin": 0.95,
+    "layoutAccuracyMin": 1.0,
+    "assetAccuracyMin": 1.0,
+    "responsiveAccuracyMin": 1.0,
+    "functionalPassRateMin": 1.0,
+    "accessibilityRequired": "PASS",
+    "performanceMaxLcpMs": 2500.0,
+    "repairSuccessRateMin": 1.0,
+    "executionMaxSecondsPerArchetype": 30.0
+  }
+}

@@ -1,6 +1,7 @@
 """Tests for v1.6.0 distribution pipeline, registry, and package validation."""
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 import tempfile
 import unittest
@@ -123,6 +124,34 @@ class DistributionPipelineTests(unittest.TestCase):
         self.assertTrue(any('path traversal' in e for e in errs))
         self.assertTrue(any('aws_access_key' in e for e in errs))
 
+    def test_project_version_consistency(self):
+        expected = builder.load_registry(ROOT / 'adapters' / 'registry.json')['version']
+        fake_root = self.out / 'project_version_repo'
+        (fake_root / 'extension').mkdir(parents=True)
+        (fake_root / 'adapters').mkdir()
+        for name in ('universal_installer.py', 'extension/manifest.json',
+                     'adapters/registry.json', 'CHANGELOG.md', 'COMPATIBILITY_MATRIX.md'):
+            shutil.copyfile(ROOT / name, fake_root / name)
+
+        project = fake_root / 'pyproject.toml'
+        shutil.copyfile(ROOT / 'pyproject.toml', project)
+        self.assertEqual(validator._validate_version_consistency(fake_root, expected), [])
+
+        for label, content in (
+            ('mismatch', '[project]\nversion = "1.5.4"\n'),
+            ('missing version', '[project]\nname = "deepcloner"\n'),
+            ('invalid TOML', '[project\n'),
+            ('missing file', None),
+        ):
+            with self.subTest(label=label):
+                if content is None:
+                    project.unlink()
+                else:
+                    project.write_text(content, encoding='utf-8')
+                errors = validator._validate_version_consistency(fake_root, expected)
+                self.assertEqual(len(errors), 1, errors)
+                self.assertIn('pyproject.toml', errors[0])
+
     def test_version_consistency_rejects_mismatched_metadata(self):
         expected = builder.load_registry(ROOT / 'adapters' / 'registry.json')['version']
         self.assertEqual(expected, '1.6.1')
@@ -130,6 +159,7 @@ class DistributionPipelineTests(unittest.TestCase):
         fake_root = self.out / 'fake_repo'
         fake_root.mkdir(parents=True)
         (fake_root / 'extension').mkdir()
+        (fake_root / 'pyproject.toml').write_text('[project]\nversion = "1.6.1"\n', encoding='utf-8')
         (fake_root / 'universal_installer.py').write_text("VERSION = '1.6.1'\nSKILL_VERSION = '1.6.0'\n", encoding='utf-8')
         (fake_root / 'extension' / 'manifest.json').write_text(json.dumps({'version': '1.6.0'}), encoding='utf-8')
         (fake_root / 'CHANGELOG.md').write_text('## [1.6.0]\n', encoding='utf-8')

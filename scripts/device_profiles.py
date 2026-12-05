@@ -152,6 +152,27 @@ BUILTIN_PROFILES: dict[str, dict[str, Any]] = {
 
 DEFAULT_PROFILE_ORDER = list(BUILTIN_PROFILES.keys())
 
+EXTENDED_PROFILES: dict[str, dict[str, Any]] = {
+    'laptop': {
+        'profileId': 'laptop',
+        'deviceClass': 'laptop',
+        'browserEngine': 'chromium',
+        'viewport': {'width': 1280, 'height': 800},
+        'screen': {'width': 1280, 'height': 800},
+        'devicePixelRatio': 1.0,
+        'hasTouch': False,
+        'maxTouchPoints': 0,
+        'orientation': 'landscape',
+        'userAgent': (
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+            'AppleWebKit/537.36 (KHTML, like Gecko) '
+            'Chrome/131.0.0.0 Safari/537.36'
+        ),
+    },
+}
+
+ALL_PROFILES: dict[str, dict[str, Any]] = {**BUILTIN_PROFILES, **EXTENDED_PROFILES}
+
 
 def validate_locale(locale: str) -> str:
     """Validate and return a BCP-47-like locale string."""
@@ -183,12 +204,12 @@ def get_profile(
     theme: str = 'light',
     capture_source: str = 'emulated',
 ) -> dict[str, Any]:
-    """Return a full copy of a built-in device profile with runtime context."""
-    if profile_id not in BUILTIN_PROFILES:
+    """Return a full copy of a built-in or extended device profile with runtime context."""
+    if profile_id not in ALL_PROFILES:
         raise ValueError(
-            f'Unknown device profile {profile_id!r}; available: {", ".join(DEFAULT_PROFILE_ORDER)}'
+            f'Unknown device profile {profile_id!r}; available: {", ".join(ALL_PROFILES.keys())}'
         )
-    profile = copy.deepcopy(BUILTIN_PROFILES[profile_id])
+    profile = copy.deepcopy(ALL_PROFILES[profile_id])
     profile['locale'] = validate_locale(locale)
     profile['theme'] = validate_theme(theme)
     profile['captureSource'] = validate_capture_source(capture_source)

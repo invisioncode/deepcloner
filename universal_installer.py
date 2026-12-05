@@ -117,6 +117,15 @@ def payload(source: Path, to: Path) -> None:
         if (source / dirname).is_dir():
             shutil.copytree(source / dirname, to / dirname,
                             ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '.DS_Store'))
+    for fname in ('registry.json', 'shared-protocol.md'):
+        src_adp = source / 'adapters' / fname
+        if src_adp.is_file():
+            (to / 'adapters').mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src_adp, to / 'adapters' / fname)
+    profiles_dir = source / 'adapters' / 'design-profiles'
+    if profiles_dir.is_dir():
+        shutil.copytree(profiles_dir, to / 'adapters' / 'design-profiles',
+                        ignore=shutil.ignore_patterns('__pycache__', '*.pyc', '.DS_Store'))
     (to / MARKER).write_text(json.dumps({
         'tool': 'deepcloner-universal-installer',
         'installer_version': VERSION,

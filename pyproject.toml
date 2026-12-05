@@ -1,6 +1,6 @@
 [project]
 name = "deepcloner"
-version = "1.5.4"
+version = "1.6.1"
 description = "Evidence-first website reconstruction skill and local QA tooling"
 requires-python = ">=3.11"
 

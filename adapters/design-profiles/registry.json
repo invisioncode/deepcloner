@@ -1,0 +1,209 @@
+{
+  "schema": "deepcloner-design-profile-registry/v1",
+  "attribution": {
+    "inspiredByRepository": "https://github.com/VoltAgent/awesome-design-md",
+    "license": "MIT",
+    "note": "Curated starter design profiles learned from VoltAgent/awesome-design-md (MIT). Loaded strictly on demand for Design-Inspired Generation (Mode B) only; never applied to Faithful Reconstruction (Mode A)."
+  },
+  "loadPolicy": "on_demand",
+  "profiles": [
+    {
+      "id": "anthropic-editorial",
+      "name": "Editorial Ivory & Serif",
+      "category": "editorial-ai",
+      "sourceRef": "awesome-design-md/design-md/anthropic",
+      "license": "MIT",
+      "version": "1.0.0",
+      "summary": "Warm ivory surfaces, editorial serif + clean sans pairing, muted oat borders, dark ink contrast.",
+      "tokens": {
+        "colors": {
+          "light": {
+            "background": "#faf9f5",
+            "surface": "#f3f1ea",
+            "text": "#141413",
+            "mutedText": "#5e5d59",
+            "primary": "#d97757",
+            "border": "#e5e2d9"
+          },
+          "dark": {
+            "background": "#141413",
+            "surface": "#1f1e1c",
+            "text": "#faf9f5",
+            "mutedText": "#b0aea5",
+            "primary": "#d97757",
+            "border": "#2f2e2a"
+          }
+        },
+        "typography": {
+          "sans": "Inter, system-ui, sans-serif",
+          "serif": "Georgia, 'Times New Roman', serif",
+          "scale": {"h1": "44px", "h2": "30px", "body": "17px", "small": "14px"}
+        },
+        "spacing": {"unit": "8px", "containerMax": "1120px", "sectionY": "64px"},
+        "shapes": {"radiusSm": "6px", "radiusMd": "12px", "radiusPill": "9999px"}
+      }
+    },
+    {
+      "id": "linear-precision",
+      "name": "Precision Slate Workspace",
+      "category": "developer-saas",
+      "sourceRef": "awesome-design-md/design-md/linear.app",
+      "license": "MIT",
+      "version": "1.0.0",
+      "summary": "High-contrast obsidian surfaces, hairline translucent borders, tight geometric sans typography, indigo accent.",
+      "tokens": {
+        "colors": {
+          "light": {
+            "background": "#ffffff",
+            "surface": "#f7f8fa",
+            "text": "#111827",
+            "mutedText": "#6b7280",
+            "primary": "#5e6ad2",
+            "border": "#e5e7eb"
+          },
+          "dark": {
+            "background": "#08090a",
+            "surface": "#111216",
+            "text": "#f7f8f8",
+            "mutedText": "#8a8f98",
+            "primary": "#5e6ad2",
+            "border": "rgba(255,255,255,0.09)"
+          }
+        },
+        "typography": {
+          "sans": "Inter, -apple-system, BlinkMacSystemFont, sans-serif",
+          "mono": "'JetBrains Mono', ui-monospace, monospace",
+          "scale": {"h1": "48px", "h2": "28px", "body": "15px", "small": "13px"}
+        },
+        "spacing": {"unit": "4px", "containerMax": "1200px", "sectionY": "56px"},
+        "shapes": {"radiusSm": "4px", "radiusMd": "8px", "radiusPill": "9999px"}
+      }
+    },
+    {
+      "id": "stripe-fintech",
+      "name": "Fintech Clarity Grid",
+      "category": "fintech",
+      "sourceRef": "awesome-design-md/design-md/stripe",
+      "license": "MIT",
+      "version": "1.0.0",
+      "summary": "Crisp navy ink, vibrant violet primary, cool off-white surfaces, elevated multi-layer card shadows.",
+      "tokens": {
+        "colors": {
+          "light": {
+            "background": "#ffffff",
+            "surface": "#f6f9fc",
+            "text": "#0a2540",
+            "mutedText": "#425466",
+            "primary": "#635bff",
+            "border": "#e3e8ee"
+          },
+          "dark": {
+            "background": "#0a2540",
+            "surface": "#113255",
+            "text": "#ffffff",
+            "mutedText": "#adbdcc",
+            "primary": "#7a73ff",
+            "border": "#1e3f66"
+          }
+        },
+        "typography": {
+          "sans": "'Plus Jakarta Sans', system-ui, sans-serif",
+          "mono": "ui-monospace, monospace",
+          "scale": {"h1": "48px", "h2": "32px", "body": "16px", "small": "14px"}
+        },
+        "spacing": {"unit": "8px", "containerMax": "1080px", "sectionY": "72px"},
+        "shapes": {"radiusSm": "4px", "radiusMd": "8px", "radiusPill": "9999px"}
+      }
+    },
+    {
+      "id": "vercel-monochrome",
+      "name": "Stark Monochrome Grid",
+      "category": "developer-platform",
+      "sourceRef": "awesome-design-md/design-md/vercel",
+      "license": "MIT",
+      "version": "1.0.0",
+      "summary": "Pure black/white surfaces, 1px hairline borders, Geist-like geometric sans & crisp monospace badges.",
+      "tokens": {
+        "colors": {
+          "light": {
+            "background": "#ffffff",
+            "surface": "#fafafa",
+            "text": "#000000",
+            "mutedText": "#666666",
+            "primary": "#0070f3",
+            "border": "#eaeaea"
+          },
+          "dark": {
+            "background": "#000000",
+            "surface": "#111111",
+            "text": "#ededed",
+            "mutedText": "#888888",
+            "primary": "#3291ff",
+            "border": "#333333"
+          }
+        },
+        "typography": {
+          "sans": "system-ui, -apple-system, sans-serif",
+          "mono": "ui-monospace, SFMono-Regular, monospace",
+          "scale": {"h1": "48px", "h2": "32px", "body": "16px", "small": "14px"}
+        },
+        "spacing": {"unit": "4px", "containerMax": "1200px", "sectionY": "64px"},
+        "shapes": {"radiusSm": "4px", "radiusMd": "6px", "radiusPill": "9999px"}
+      }
+    },
+    {
+      "id": "notion-workspace",
+      "name": "Calm Paper Workspace",
+      "category": "productivity",
+      "sourceRef": "awesome-design-md/design-md/notion",
+      "license": "MIT",
+      "version": "1.0.0",
+      "summary": "Warm white canvas, neutral stone surfaces, understated charcoal ink, crisp outline buttons.",
+      "tokens": {
+        "colors": {
+          "light": {
+            "background": "#ffffff",
+            "surface": "#f7f6f3",
+            "text": "#37352f",
+            "mutedText": "#787774",
+            "primary": "#2383e2",
+            "border": "#e9e9e7"
+          }
+        },
+        "typography": {
+          "sans": "ui-sans-serif, -apple-system, BlinkMacSystemFont, sans-serif",
+          "scale": {"h1": "40px", "h2": "26px", "body": "16px", "small": "14px"}
+        },
+        "spacing": {"unit": "4px", "containerMax": "960px", "sectionY": "48px"},
+        "shapes": {"radiusSm": "3px", "radiusMd": "6px", "radiusPill": "9999px"}
+      }
+    },
+    {
+      "id": "commerce-clean",
+      "name": "Structured Retail Grid",
+      "category": "ecommerce",
+      "sourceRef": "awesome-design-md/design-md/shopify",
+      "license": "MIT",
+      "version": "1.0.0",
+      "summary": "Neutral retail backdrop, clear card contrast, emerald CTA accent, balanced product density.",
+      "tokens": {
+        "colors": {
+          "light": {
+            "background": "#ffffff",
+            "surface": "#f4f6f8",
+            "text": "#1c2226",
+            "mutedText": "#5c6ac4",
+            "primary": "#008060",
+            "border": "#dfe3e8"
+          }
+        },
+        "typography": {
+          "sans": "system-ui, -apple-system, sans-serif",
+          "scale": {"h1": "36px", "h2": "24px", "body": "15px", "small": "13px"}
+        },
+        "spacing": {"unit": "8px", "containerMax": "1240px", "sectionY": "48px"},
+        "shapes": {"radiusSm": "4px", "radiusMd": "8px", "radiusPill": "9999px"}
+      }
+    }
+  ]
+}

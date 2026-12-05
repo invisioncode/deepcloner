@@ -79,12 +79,32 @@ def _compute_windowed_ssim(img_a: Image.Image, img_b: Image.Image) -> float:
     return round(ssim_sum / count, 4) if count else 1.0
 
 
-def _region_metrics(a_rgb: Image.Image, b_rgb: Image.Image) -> dict[str, float]:
+def compute_dhash_similarity(img_a: Image.Image, img_b: Image.Image) -> float:
+    """Compute normalized perceptual similarity [0.0..1.0] via 8x8 horizontal difference hash."""
+    resamp = Image.Resampling.LANCZOS if hasattr(Image, "Resampling") else Image.LANCZOS
+    la = img_a.convert("L").resize((9, 8), resamp)
+    lb = img_b.convert("L").resize((9, 8), resamp)
+    a_small = list(la.get_flattened_data()) if hasattr(la, "get_flattened_data") else list(la.getdata())
+    b_small = list(lb.get_flattened_data()) if hasattr(lb, "get_flattened_data") else list(lb.getdata())
+    if len(a_small) != 72 or len(b_small) != 72:
+        return 0.0
+    dist = 0
+    for y in range(8):
+        off = y * 9
+        for x in range(8):
+            da = a_small[off + x] > a_small[off + x + 1]
+            db = b_small[off + x] > b_small[off + x + 1]
+            if da != db:
+                dist += 1
+    return round(1.0 - (dist / 64.0), 4)
+
+
+def _region_metrics(a_rgb: Image.Image, b_rgb: Image.Image, include_perceptual: bool = True) -> dict[str, float]:
     diff = ImageChops.difference(a_rgb, b_rgb)
     raw = diff.tobytes()
     total_pixels = len(raw) // 3
     if total_pixels == 0:
-        return {"meanNormalizedDiff": 1.0, "pixelMismatchRatio": 1.0, "ssim": 0.0}
+        return {"meanNormalizedDiff": 1.0, "pixelMismatchRatio": 1.0, "ssim": 0.0, "perceptualSimilarity": 0.0}
 
     channel_sum = 0
     mismatched = 0
@@ -97,11 +117,14 @@ def _region_metrics(a_rgb: Image.Image, b_rgb: Image.Image) -> dict[str, float]:
     mean_norm = channel_sum / (total_pixels * 3 * 255.0)
     mismatch_ratio = mismatched / total_pixels
     ssim = _compute_windowed_ssim(a_rgb, b_rgb)
-    return {
+    out = {
         "meanNormalizedDiff": round(mean_norm, 4),
         "pixelMismatchRatio": round(mismatch_ratio, 4),
         "ssim": ssim,
     }
+    if include_perceptual:
+        out["perceptualSimilarity"] = compute_dhash_similarity(a_rgb, b_rgb)
+    return out
 
 
 def validate_browser_engine(profile_id: str, actual_engine: str) -> tuple[bool, str | None]:
@@ -411,3 +434,158 @@ def aggregate_final_gate(
 def write_component_diff_report(results: list[dict[str, Any]], out_path: Path) -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps({"schema": "deepcloner-component-diff/v1", "screens": results}, indent=2), encoding="utf-8")
+
+
+ROOT_CAUSE_CATEGORIES = (
+    "Wrong layout",
+    "Wrong dimensions",
+    "Wrong spacing",
+    "Wrong font",
+    "Wrong color",
+    "Wrong asset",
+    "Wrong crop",
+    "Missing component",
+    "Incorrect responsive behavior",
+    "Incorrect state",
+)
+
+
+def classify_visual_root_causes(
+    screen_result: dict[str, Any],
+    *,
+    orig_record: dict[str, Any] | None = None,
+    recon_record: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
+    """Classify visual mismatches into the 10 canonical root-cause categories."""
+    if screen_result.get("status") == "PASS":
+        return []
+
+    causes: list[dict[str, Any]] = []
+    seen_cats: set[str] = set()
+    profile = str(screen_result.get("profile") or "")
+    state = str(screen_result.get("state") or "default")
+    reason = str(screen_result.get("reason") or "")
+    mean_diff = float(screen_result.get("meanNormalizedDiff") or 0.0)
+    base_sev = "CRITICAL" if (mean_diff >= 0.25 or reason in ("dimension_mismatch", "missing_reconstructed_screenshot", "missing_original_screenshot")) else ("HIGH" if mean_diff >= 0.10 else "MEDIUM")
+
+    def _add(cat: str, detail: str, selector: str = "viewport", sev: str | None = None) -> None:
+        if cat in seen_cats:
+            return
+        seen_cats.add(cat)
+        causes.append({
+            "category": cat,
+            "severity": sev or base_sev,
+            "selector": selector,
+            "profile": profile,
+            "state": state,
+            "detail": detail,
+        })
+
+    if reason == "dimension_mismatch":
+        _add("Wrong dimensions", str(screen_result.get("detail") or "Screenshot dimensions differ"), sev="CRITICAL")
+
+    orig_cs = (orig_record or {}).get("computedStyles") or {}
+    recon_cs = (recon_record or {}).get("computedStyles") or {}
+    for slot in ("body", "header", "main", "footer"):
+        os_slot = orig_cs.get(slot)
+        rs_slot = recon_cs.get(slot)
+        if os_slot and not rs_slot:
+            _add("Missing component", f"Landmark `{slot}` present in original evidence is absent in reconstructed capture", selector=slot, sev="CRITICAL")
+            continue
+        if not isinstance(os_slot, dict) or not isinstance(rs_slot, dict):
+            continue
+        if any(os_slot.get(p) != rs_slot.get(p) for p in ("display", "position", "flexDirection", "justifyContent", "alignItems", "gridTemplateColumns")):
+            _add("Wrong layout", f"Layout property mismatch on `{slot}`", selector=slot)
+        if any(os_slot.get(p) != rs_slot.get(p) for p in ("height", "minHeight")) or (os_slot.get("box") or {}).get("height") != (rs_slot.get("box") or {}).get("height") or (os_slot.get("box") or {}).get("width") != (rs_slot.get("box") or {}).get("width"):
+            _add("Wrong dimensions", f"Height/width geometry delta on `{slot}`", selector=slot)
+        if any(os_slot.get(p) != rs_slot.get(p) for p in ("padding", "margin", "gap")):
+            _add("Wrong spacing", f"Padding/margin/gap mismatch on `{slot}`", selector=slot, sev="MEDIUM")
+        if any(os_slot.get(p) != rs_slot.get(p) for p in ("fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing")):
+            _add("Wrong font", f"Typography mismatch on `{slot}`", selector=slot, sev="MEDIUM")
+        if any(os_slot.get(p) != rs_slot.get(p) for p in ("backgroundColor", "color", "border")):
+            _add("Wrong color", f"Color/border mismatch on `{slot}`", selector=slot, sev="MEDIUM")
+
+    orig_imgs = (orig_record or {}).get("images") or []
+    recon_imgs = (recon_record or {}).get("images") or []
+    if len(orig_imgs) != len(recon_imgs):
+        _add("Wrong asset", f"Image count mismatch ({len(orig_imgs)} vs {len(recon_imgs)})", selector="img", sev="HIGH")
+    for idx, oimg in enumerate(orig_imgs):
+        if idx >= len(recon_imgs):
+            break
+        rimg = recon_imgs[idx]
+        if (oimg.get("src") or "") != (rimg.get("src") or "") and oimg.get("naturalWidth") != rimg.get("naturalWidth"):
+            _add("Wrong asset", f"Image source/size mismatch at img[{idx}]", selector=f"img[{idx}]")
+        if (oimg.get("objectFit") and rimg.get("objectFit") and oimg.get("objectFit") != rimg.get("objectFit")) or (
+            oimg.get("naturalWidth") == rimg.get("naturalWidth") and (oimg.get("box") or {}) != (rimg.get("box") or {})
+        ):
+            _add("Wrong crop", f"Image box or object-fit crop mismatch at img[{idx}]", selector=f"img[{idx}]")
+
+    if any(k in profile.lower() for k in ("iphone", "android", "ipad", "mobile", "tablet")):
+        _add("Incorrect responsive behavior", f"Visual divergence under non-desktop profile `{profile}`", selector="viewport")
+    if state and state != "default":
+        _add("Incorrect state", f"Visual divergence in interaction state `{state}`", selector=f"state:{state}")
+
+    if not causes:
+        _add("Wrong layout", f"Visual diff exceeded thresholds without granular DOM clue (meanDiff={mean_diff})", selector="viewport")
+
+    return causes
+
+
+def write_visual_reconstruction_reports(
+    results: list[dict[str, Any]],
+    out_dir: Path,
+    *,
+    orig_records: list[dict[str, Any]] | None = None,
+    recon_records: list[dict[str, Any]] | None = None,
+) -> None:
+    """Write visual-regression.json, visual-diff-report.md, and visual-root-cause.md."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    orig_map = {(r.get("device") or r.get("profile"), r.get("interactionState") or r.get("state")): r for r in (orig_records or [])}
+    recon_map = {(r.get("device") or r.get("profile"), r.get("interactionState") or r.get("state")): r for r in (recon_records or [])}
+
+    enriched_causes: list[dict[str, Any]] = []
+    for scr in results:
+        key = (scr.get("profile"), scr.get("state"))
+        scr_causes = classify_visual_root_causes(scr, orig_record=orig_map.get(key), recon_record=recon_map.get(key))
+        enriched_causes.extend(scr_causes)
+
+    reg_doc = {
+        "schema": "deepcloner-visual-regression/v1",
+        "totalScreens": len(results),
+        "passedScreens": sum(1 for r in results if r.get("status") == "PASS"),
+        "failedScreens": sum(1 for r in results if r.get("status") != "PASS"),
+        "screens": results,
+        "rootCauses": enriched_causes,
+    }
+    (out_dir / "visual-regression.json").write_text(json.dumps(reg_doc, indent=2) + "\n", encoding="utf-8")
+
+    diff_lines = [
+        "# Visual Reconstruction Diff Report",
+        "",
+        f"- **Total Screens**: {reg_doc['totalScreens']}",
+        f"- **Passed**: {reg_doc['passedScreens']} | **Failed**: {reg_doc['failedScreens']}",
+        "",
+        "| Profile | Engine | State | Mean Diff | Pixel Mismatch | SSIM | dHash Sim | Status |",
+        "|---|---|---|---:|---:|---:|---:|---|",
+    ]
+    for r in results:
+        diff_lines.append(
+            f"| `{r.get('profile')}` | `{r.get('browserEngine')}` | `{r.get('state')}` | {r.get('meanNormalizedDiff', '-')} | {r.get('pixelMismatchRatio', '-')} | {r.get('ssim', '-')} | {r.get('perceptualSimilarity', '-')} | `{r.get('status')}` |"
+        )
+    (out_dir / "visual-diff-report.md").write_text("\n".join(diff_lines) + "\n", encoding="utf-8")
+
+    rc_lines = [
+        "# Visual Root-Cause Analysis",
+        "",
+        f"- **Total Diagnosed Issues**: {len(enriched_causes)}",
+        "",
+    ]
+    if not enriched_causes:
+        rc_lines.append("All inspected screens passed visual thresholds; zero root-cause failures.")
+    else:
+        rc_lines.extend(["| Severity | Category | Profile | State | Selector | Detail |", "|---|---|---|---|---|---|"])
+        for c in enriched_causes:
+            rc_lines.append(
+                f"| `{c['severity']}` | **{c['category']}** | `{c['profile']}` | `{c['state']}` | `{c['selector']}` | {c['detail']} |"
+            )
+    (out_dir / "visual-root-cause.md").write_text("\n".join(rc_lines) + "\n", encoding="utf-8")

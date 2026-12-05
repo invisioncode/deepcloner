@@ -1,41 +1,44 @@
 ---
 name: deepcloner
-argument-hint: "<website URL> [--mode=foundation|selective|full|extend] [--fidelity=strict|extended] [--auth=interactive|resume|public]"
+argument-hint: "<website URL> [--mode=foundation|selective|full|extend] [--fidelity=strict|extended] [--design-mode=faithful|design_inspired] [--auth=interactive|resume|public]"
 user-invocable: true
-description: Reusable, platform-independent AI Agent Skill for authorized website inspection, evidence-driven reconstruction, multi-device architecture, localization, visual repair, and independent verification. Trigger when asked to inspect, clone, reproduce, audit, or repair a website by URL.
+description: Reusable, platform-independent AI Agent Skill for website inspection, Evidence-ID traceability, multi-route discovery, interaction/auth/network/design/asset/architecture intelligence, multi-device visual QA, bounded repair, and verification.
 ---
 
-# DeepCloner — Reusable Website Inspection & Reconstruction Skill
+# DeepCloner — Website Reconstruction Intelligence Skill
 
-**Invocation:** `/deepcloner <TARGET_URL>` (Antigravity, Claude Code, Gemini CLI, Cursor, GitHub Copilot, OpenCode, Grok) or `$deepcloner <TARGET_URL>` (Codex).
-**Core Rule:** DeepCloner is website-agnostic and local-first (usable without paid AI APIs). Never invent inaccessible UI, assets, or backend behavior. Never bypass login, CAPTCHA, WAF, or access controls.
+**Invocation:** `/deepcloner <TARGET_URL>` (Antigravity, Claude Code, Gemini CLI, Cursor, Copilot, OpenCode, Cline, Windsurf, Qoder, Amp, Grok) or `$deepcloner <TARGET_URL>` (Codex).
+**Core Rule:** Website-agnostic and local-first (no paid LLM API keys required). Always load [adapters/shared-protocol.md](adapters/shared-protocol.md). Never fabricate unobserved UI/data/assets, never bypass CAPTCHA/MFA/WAF/auth, and never report `BLOCKED` or `NOT_TESTED` as `PASS`.
 
-## Mandatory 17-Stage Execution Contract
+## Progressive Reference Index (Load On Demand)
+- **Evidence & Confidence Engine:** [references/evidence-confidence.md](references/evidence-confidence.md) (`scripts/evidence_engine.py`)
+- **Discovery, Interaction, Auth & Network:** [references/discovery-interaction-auth.md](references/discovery-interaction-auth.md) (`discovery_engine.py`, `interaction_engine.py`, `auth_session_engine.py`, `network_intel.py`)
+- **Design, Asset & Multi-Device Intelligence:** [references/design-intelligence.md](references/design-intelligence.md) (`design_intel.py`, `asset_pipeline.py`, `device_profiles.py`, `adaptive_ui.py`)
+- **Visual Root Cause, A11y/Perf, Arch & QA:** [references/architecture-autonomous-qa.md](references/architecture-autonomous-qa.md) (`component_visual_diff.py`, `a11y_perf_intel.py`, `architecture_intel.py`, `autonomous_qa.py`, `agent_runtime.py`)
+- **Output Contract & Legacy Workflows:** [references/output-contract.md](references/output-contract.md) (`output_contract.py`), [full-fidelity-workflow.md](references/full-fidelity-workflow.md), [blueprints.md](references/blueprints.md), [modes.md](references/modes.md), [quality-gates.md](references/quality-gates.md)
 
-Do NOT skip stages. Load [references/full-fidelity-workflow.md](references/full-fidelity-workflow.md) for detailed commands and schemas.
+## Execution Contract (17 Stages)
 
-| Stage | Inputs | Tools / Alternatives | Required Outputs | Acceptance / Gate Condition | On Failure |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **1. Authorization & Scope** | `TARGET_URL`, `--mode`, `--fidelity` | `node scripts/access_assess.mjs` | `access-report.json`, `plan.json` (`scripts/plan.py`) | Permitted host/paths & asset rights defined | `BLOCKED_ACCESS` — stop automation |
-| **2. Website Survey** | Permitted URL | Playwright / Browser Companion (`dist/extensions/`) | Initial route/tech/locale observations | Live surface reachable or manual bundle exported | Fallback to `--auth=interactive` or assisted companion |
-| **3. Route Discovery** | Survey + nav links | Playwright / `scripts/capture.mjs` | `route-inventory.json` | All in-scope routes/archetypes enumerated | Mark `PARTIAL` if budget expires |
-| **4. Independent Device Capture** | `device_profiles.py` | `chromium` (Desktop/Android), `firefox`, `webkit` (iOS/iPadOS) | `multi-device/device-profiles.json`, `layout-strategy.json` | Exact engine per profile; never resize desktop as mobile | `FAIL` if wrong engine used |
-| **5. DOM Hierarchy Collection** | Live page per device/state | `evidence_completeness.py` (`BROWSER_COLLECTOR_JS`) | Rendered `domTree` (`nodeId`, `parentId`, semantic roles) | All visible nodes & parent links valid; zero website-hardcoded selectors | Recapture or `BLOCKED` |
-| **6. CSS & Layout Evidence** | Live page per device/state | `BROWSER_COLLECTOR_JS` | `computedStyles`, `cssVariables`, `stylesheets`, `boundingBoxes`, `mediaQueries` | Styles, flex/grid, padding/margin, pseudo-elements recorded | Recapture or `BLOCKED` |
-| **7. Font, Icon & Asset Inventory** | Observed `img`/`svg`/`@font-face` | `scripts/asset_pipeline.py` | `ASSET_MANIFEST.json` (hashes, dimensions, MIME, license) | Only authorized assets reused; no invented SVGs in `strict` mode | Mark `ASSET_RIGHTS_BLOCKED` |
-| **8. Interaction-State Discovery** | Safe UI controls | Playwright triggers / manual capture | `interaction-states.json`, per-state screenshots | Menus, modals, forms, sort/filter states captured | Record `UNOBSERVED` — never invent |
-| **9. Evidence Completeness Gate** | All state records | `evidence_completeness.evaluate_completeness()` | `EVIDENCE_COMPLETENESS_REPORT.md`, `evidence-completeness.json` | `status == "PASS"` (all nodes, styles, resources valid) | **BLOCK** code generation until fixed |
-| **10. Blueprint & Free AI Bridge** | Reviewed capture JSON | `scripts/blueprint.py`, `scripts/web_ai_bridge.py`, `scripts/validate_ai_output.py` | `blueprint.json`, `routes.mmd`, optional AI draft | Traceable `OBSERVED` IDs; no backend/DB guessing | Reject unvalidated AI output |
-| **11. Architecture Selection** | `layout-strategy.json`, `blueprint.json` | `scripts/adaptive_ui.py`, `scripts/edition_boundaries.py` | Architecture & i18n plan (`src/i18n/`, `src/locales/*.json`) | Shared logic/tokens; separate mobile UI only if evidence justifies | Default to `RESPONSIVE_WEB_DESIGN` or `UNKNOWN` |
-| **12. Evidence-Driven Reconstruction** | Complete evidence + Blueprint | Host AI agent + `scripts/i18n_scaffold.py` | Generated app source + `src/locales/*.json` | Strict mode: no unobserved UI controls (`strict_fidelity.py`); zero hardcoded UI strings | Reject unobserved UI in `strict` mode |
-| **13. Component-Level Verification** | Original + clone screenshots | `scripts/component_visual_diff.py` (windowed SSIM + DPR boxes) | `COMPONENT_DIFF_REPORT.json`, diff PNGs | Identical engine/viewport/DPR; no silent resize or skipped pairs | `FAIL` on dimension/engine mismatch |
-| **14. Visual Repair Loop** | Failing `COMPONENT_DIFF_REPORT.json` | `python scripts/visual_repair_loop.py --orig-evidence ... --recon-evidence ... --diff-report ... --out REPAIR_TASKS.json` + host AI agent | `REPAIR_TASKS.json`, `REPAIR_HISTORY.json` (bounded iterations) | Target `meanNormalizedDiff <= 0.05`, `pixelMismatch <= 0.05`, `SSIM >= 0.95` | Report unresolved failures honestly |
-| **15. Functional Verification** | Reconstructed app | Playwright E2E + `scripts/check_i18n.py` | E2E & i18n test results | Real interactive flows & locale checks pass | `FAIL` gate |
-| **16. Independent Quality Gates** | Actual result JSONs | `component_visual_diff.aggregate_final_gate()`, `scripts/quality_gate.py`, `scripts/verify.py` | `quality-gate.json` (`PASS`/`FAIL`/`BLOCKED`/`NOT_TESTED`) | All required checks (visual, E2E, a11y, perf, security, i18n) `PASS` | **Block release** if any check fails/missing |
-| **17. Documentation & Delivery** | Verified artifacts | `CHANGELOG.md`, `BENCHMARK_REPORT.md` | PR + CI artifacts + honest limitations | Separate Skill/Capture/AI/App/Infra quality; no unapproved merge | Keep PR unmerged until owner approves |
+| Stage | Objective | Primary Module / Tool | Key Artifacts & Gate |
+|---|---|---|---|
+| **1. Scope & Capabilities** | Check access bounds & host runtime tools | `access_assess.mjs`, `agent_runtime.py`, `plan.py` | `access-report.json`, `plan.json` (fallback if browser unavailable) |
+| **2. Multi-Route Discovery** | Sitemap + budgeted BFS internal crawl | `scripts/discovery_engine.py`, `capture.mjs` | `routes-map.md`, `route-graph.json`, `page-inventory.json` |
+| **3. Auth & Role Boundaries** | Optional guest vs authorized session diff | `browser_session.mjs`, `auth_session_engine.py` | `auth-analysis.json` (never persist secrets; `UNKNOWN` if blocked) |
+| **4. Multi-Device Capture** | Exact engine per profile (`desktop`/`laptop`/`tablet`/`mobile`) | `device_profiles.py`, `adaptive_ui.py` | `device-matrix.json`, `responsive-spec.md`, `responsive-report.md` |
+| **5. DOM, Style & Evidence** | Collect DOM, styles, overflows, touch targets | `evidence_completeness.py`, `evidence_engine.py` | `evidence-map.json` (`VERIFIED`/`INFERRED`/`UNKNOWN`/`CONFLICTED`) |
+| **6. Interaction State Machines** | Safe UI control exploration & test synthesis | `scripts/interaction_engine.py` | `interaction-map.md`, `interaction-states.json`, `interaction-test-cases.json` |
+| **7. Network & API Mapping** | Sanitized REST/GraphQL/WS schemas & strategy | `scripts/network_intel.py` | `network-analysis.md`, `api-inventory.json`, `data-dependency-map.json` |
+| **8. Design Intelligence** | Mode A (`faithful`) vs Mode B (`design_inspired`) | `scripts/design_intel.py` | `DESIGN.md`, `design-tokens.json`, conditional `preview*.html` |
+| **9. Asset & Media Audit** | Classify image/SVG/icon/video/font + rights | `scripts/asset_pipeline.py` | `asset-inventory.json`, `ASSET_MANIFEST.json`, `asset-usage-report.md` |
+| **10. Completeness Gate** | Fail-closed evidence validation | `evidence_completeness.evaluate_completeness()` | `status == "PASS"` before implementation |
+| **11. Blueprint & Architecture** | Inspect target repo stack & reuse boundaries | `blueprint.py`, `architecture_intel.py` | `blueprint.json`, `architecture.md`, `architecture-blueprint.json` |
+| **12. Controlled Reconstruction** | Minimal-diff build with `src/i18n/` + `src/locales/` | Host AI agent, `i18n_scaffold.py`, `strict_fidelity.py` | Zero hardcoded UI strings or unobserved controls in `strict` mode |
+| **13. Visual Diff & Root Cause** | Windowed SSIM + dHash + 10-class diagnosis | `scripts/component_visual_diff.py` | `visual-diff-report.md`, `visual-regression.json`, `visual-root-cause.md` |
+| **14. Bounded Autonomous QA** | Diagnose, scoped patch & re-verify within budget | `autonomous_qa.py`, `visual_repair_loop.py` | `REPAIR_HISTORY.json`, `test-plan.md`, `e2e-report.md` |
+| **15. A11y & Performance** | WCAG semantics/contrast & CWV without parity loss | `scripts/a11y_perf_intel.py` | `accessibility-report.md`, `performance-report.md` |
+| **16. Quality & Output Contract** | Verify `deepcloner-output/` & fail-closed gates | `output_contract.py`, `quality_gate.py`, `verify.py` | `manifest.json`, `final-quality-report.md` (`PASS`/`FAIL`/`BLOCKED`/`NOT_TESTED`) |
+| **17. Documentation & Delivery** | Benchmarks, changelog & honest host limits | `benchmark/run_benchmarks.py` | Explicit un-collapsed scorecard & PR/review evidence |
 
-## Progressive References & Compatibility
-- **References:** [full-fidelity-workflow.md](references/full-fidelity-workflow.md), [modes.md](references/modes.md), [i18n.md](references/i18n.md), [blueprints.md](references/blueprints.md), [access-strategies.md](references/access-strategies.md), [interactive-login.md](references/interactive-login.md), [verification.md](references/verification.md), [ci-quality.md](references/ci-quality.md).
-- **Guides:** [English](docs/guide-en.md) | [Tiếng Việt](docs/guide-vi.md) | [简体中文](docs/guide-zh.md).
-- **Browser Companion (v1.4.0+):** `python browser-extension/build.py` builds Chrome, Brave, Edge, and unsigned Firefox MV3 packages (`activeTab`, `scripting`, `storage` only).
-- **Universal Installer (v1.5.5+):** `python universal_installer.py` supports Antigravity, Codex, Claude Code, Gemini CLI, OpenCode, Cursor, GitHub Copilot, Cline, Windsurf, Qoder, Amp, and Grok Build (`adapters/registry.json`).
+## Distribution & Ecosystem
+- **Guides:** [English](docs/guide-en.md) | [Tiếng Việt](docs/guide-vi.md) | [简体中文](docs/guide-zh.md)
+- **Packaging & Install:** `python scripts/build_distributions.py` (18 archives across 12 AI agents & 4 MV3 extensions) and `python universal_installer.py`.

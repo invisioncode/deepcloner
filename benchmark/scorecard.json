@@ -1,0 +1,463 @@
+{
+  "schema": "deepcloner-benchmark-scorecard/v2",
+  "generatedAt": "2026-12-05T03:32:34.464138+00:00",
+  "overallStatus": "PASS",
+  "archetypeStatuses": {
+    "01-landing": "PASS",
+    "02-corporate": "PASS",
+    "03-ecommerce": "PASS",
+    "04-saas-dashboard": "PASS",
+    "05-authenticated-app": "PASS",
+    "06-content-heavy": "PASS",
+    "07-multilingual": "PASS",
+    "08-responsive-adaptive": "PASS",
+    "09-interactive-spa": "PASS",
+    "10-complex-multi-route": "PASS"
+  },
+  "agentCompatibility": {
+    "totalConfiguredHosts": 12,
+    "packagingValidatedHosts": 12,
+    "liveRuntimeTestedHosts": 0,
+    "localPlaywrightCaptureReady": true
+  },
+  "existingRealBenchmarks": {
+    "saucedemoRegen": {
+      "path": "examples/01-saucedemo-regen",
+      "archetype": "ecommerce",
+      "passedScreens": 25,
+      "totalScreens": 25,
+      "qualityGateStatus": "PASS"
+    },
+    "nordicOps": {
+      "path": "examples/02-independent-website",
+      "archetype": "saas_dashboard",
+      "passedScreens": 9,
+      "totalScreens": 9,
+      "qualityGateStatus": "PASS"
+    },
+    "saucedemoHistorical": {
+      "path": "examples/01-saucedemo",
+      "status": "FROZEN_HISTORICAL_BASELINE",
+      "passedScreens": 2,
+      "totalScreens": 25
+    }
+  },
+  "archetypeResults": [
+    {
+      "archetype": "01-landing",
+      "category": "landing",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 40,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.176
+      },
+      "summaryDetails": {
+        "visitedRoutes": 2,
+        "templatesFound": [
+          "article_or_detail",
+          "landing"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 2
+        }
+      }
+    },
+    {
+      "archetype": "02-corporate",
+      "category": "corporate",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 32,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.136
+      },
+      "summaryDetails": {
+        "visitedRoutes": 5,
+        "templatesFound": [
+          "article_or_detail",
+          "form",
+          "landing",
+          "unknown"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 5
+        }
+      }
+    },
+    {
+      "archetype": "03-ecommerce",
+      "category": "ecommerce",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 28,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.109
+      },
+      "summaryDetails": {
+        "visitedRoutes": 6,
+        "templatesFound": [
+          "article_or_detail",
+          "landing",
+          "list_catalog"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 6
+        }
+      }
+    },
+    {
+      "archetype": "04-saas-dashboard",
+      "category": "saas_dashboard",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 36,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.142
+      },
+      "summaryDetails": {
+        "visitedRoutes": 2,
+        "templatesFound": [
+          "dashboard"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 2
+        }
+      }
+    },
+    {
+      "archetype": "05-authenticated-app",
+      "category": "authenticated_app",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 32,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.156
+      },
+      "summaryDetails": {
+        "visitedRoutes": 3,
+        "templatesFound": [
+          "auth_gate",
+          "landing"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 2,
+          "PROTECTED_NOT_ACCESSIBLE": 1
+        }
+      }
+    },
+    {
+      "archetype": "06-content-heavy",
+      "category": "content_heavy",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 32,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.059
+      },
+      "summaryDetails": {
+        "visitedRoutes": 3,
+        "templatesFound": [
+          "article_or_detail",
+          "landing",
+          "list_catalog"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 3
+        }
+      }
+    },
+    {
+      "archetype": "07-multilingual",
+      "category": "multilingual",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 32,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.05
+      },
+      "summaryDetails": {
+        "visitedRoutes": 3,
+        "templatesFound": [
+          "landing",
+          "unknown"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 3
+        }
+      }
+    },
+    {
+      "archetype": "08-responsive-adaptive",
+      "category": "responsive_adaptive",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 32,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.18
+      },
+      "summaryDetails": {
+        "visitedRoutes": 2,
+        "templatesFound": [
+          "landing",
+          "unknown"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 2
+        }
+      }
+    },
+    {
+      "archetype": "09-interactive-spa",
+      "category": "interactive_spa",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 32,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.171
+      },
+      "summaryDetails": {
+        "visitedRoutes": 2,
+        "templatesFound": [
+          "landing",
+          "unknown"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 2
+        }
+      }
+    },
+    {
+      "archetype": "10-complex-multi-route",
+      "category": "complex_multi_route",
+      "metrics": {
+        "routeCoverage": 1.0,
+        "pageTemplateCoverage": 1.0,
+        "interactionCoverage": 1.0,
+        "visualSimilarity": {
+          "ssim": 1.0,
+          "perceptualSimilarity": 1.0,
+          "status": "PASS"
+        },
+        "layoutAccuracy": 1.0,
+        "assetAccuracy": 1.0,
+        "responsiveAccuracy": 1.0,
+        "functionalPassRate": 1.0,
+        "accessibility": "PASS",
+        "performance": {
+          "status": "PASS",
+          "lcpMs": 44,
+          "cls": 0
+        },
+        "repairSuccessRate": 1.0,
+        "outputContractValid": true,
+        "executionCost": {
+          "paidApiCalls": 0,
+          "localOnly": true
+        },
+        "executionTimeSec": 4.315
+      },
+      "summaryDetails": {
+        "visitedRoutes": 6,
+        "templatesFound": [
+          "article_or_detail",
+          "dashboard",
+          "landing",
+          "unknown"
+        ],
+        "authSummary": {
+          "PUBLIC_ROUTE": 6
+        }
+      }
+    }
+  ]
+}

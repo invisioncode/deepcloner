@@ -126,9 +126,15 @@ BROWSER_COLLECTOR_JS = r"""() => {
 
   const images = Array.from(document.querySelectorAll('img')).map((img) => ({
     src: img.getAttribute('src') || '',
+    dataSrc: img.getAttribute('data-src') || '',
     currentSrc: img.currentSrc || '',
     srcset: img.getAttribute('srcset') || '',
+    sizes: img.getAttribute('sizes') || '',
+    loading: img.getAttribute('loading') || 'eager',
+    decoding: img.getAttribute('decoding') || '',
+    objectFit: getComputedStyle(img).objectFit || '',
     alt: img.getAttribute('alt') || '',
+    inPicture: Boolean(img.closest('picture')),
     naturalWidth: img.naturalWidth,
     naturalHeight: img.naturalHeight,
     box: (() => { const r = img.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })()
@@ -138,7 +144,16 @@ BROWSER_COLLECTOR_JS = r"""() => {
     width: s.getAttribute('width') || '',
     height: s.getAttribute('height') || '',
     viewBox: s.getAttribute('viewBox') || '',
+    role: s.getAttribute('role') || '',
+    ariaHidden: s.getAttribute('aria-hidden') || '',
     className: typeof s.className === 'string' ? s.className : (s.getAttribute('class') || '')
+  }));
+
+  const videos = Array.from(document.querySelectorAll('video')).map((v) => ({
+    src: v.getAttribute('src') || (v.querySelector('source') ? v.querySelector('source').getAttribute('src') || '' : ''),
+    poster: v.getAttribute('poster') || '',
+    preload: v.getAttribute('preload') || '',
+    box: (() => { const r = v.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })()
   }));
 
   const componentSelectors = {
@@ -179,6 +194,14 @@ BROWSER_COLLECTOR_JS = r"""() => {
     buttons: Array.from(document.querySelectorAll('button, input[type="submit"]')).map((b) => (b.textContent || b.value || '').trim()).filter(Boolean)
   };
 
+  const interactiveTouchTargets = Array.from(document.querySelectorAll('a, button, input, select, textarea, [role="button"]')).slice(0, 120).map((el) => {
+    const r = el.getBoundingClientRect();
+    return { tag: el.tagName.toLowerCase(), width: Math.round(r.width), height: Math.round(r.height), visible: r.width > 0 && r.height > 0 };
+  });
+  const stickyElements = domTree.filter((n) => n.style && (n.style.position === 'sticky' || n.style.position === 'fixed')).map((n) => ({
+    nodeId: n.nodeId, tag: n.tag, position: n.style.position, box: n.style.box
+  }));
+
   return {
     url: location.pathname || '/',
     route: location.pathname || '/',
@@ -197,6 +220,11 @@ BROWSER_COLLECTOR_JS = r"""() => {
     loadedFonts,
     images,
     svgs,
+    videos,
+    interactiveTouchTargets,
+    stickyElements,
+    scrollWidth: document.documentElement.scrollWidth,
+    horizontalOverflow: document.documentElement.scrollWidth > window.innerWidth + 1,
     scrollPosition: { x: Math.round(window.scrollX), y: Math.round(window.scrollY) },
     runtimeMetadata: {
       innerWidth: window.innerWidth,

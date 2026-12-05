@@ -109,6 +109,7 @@ def normalize_snapshot(raw: dict[str, Any], index: int = 0) -> dict[str, Any]:
         'interactionState': interaction_state,
         'captureSource': capture_source,
         'viewport': {'width': vp_w, 'height': vp_h},
+        'orientation': str(raw.get('orientation') or BUILTIN_PROFILES.get(device, {}).get('orientation') or ('portrait' if vp_h > vp_w else 'landscape')),
         'url': url,
         'host': host,
         'path': path,
@@ -121,6 +122,10 @@ def normalize_snapshot(raw: dict[str, Any], index: int = 0) -> dict[str, Any]:
         'varyUserAgent': bool(raw.get('varyUserAgent', False)),
         'serverHtmlDiffers': bool(raw.get('serverHtmlDiffers', False)),
         'clientDeviceSwitch': bool(raw.get('clientDeviceSwitch', False)),
+        'horizontalOverflow': bool(raw.get('horizontalOverflow', False)),
+        'touchTargets': list(raw.get('touchTargets') or raw.get('interactiveTouchTargets') or []),
+        'stickyElements': list(raw.get('stickyElements') or []),
+        'sidebarBehavior': str(raw.get('sidebarBehavior') or ''),
         'layoutIssues': list(raw.get('layoutIssues') or []),
     }
 
@@ -446,6 +451,119 @@ def generate_multi_device_artifacts(
         path.write_text(json.dumps(payload, indent=2) + '\n', encoding='utf-8')
         written[filename] = path
     return written
+
+
+def write_responsive_artifacts(raw_snapshots: list[dict[str, Any]], out_dir: Path) -> dict[str, Path]:
+    """Generate Phase 8 responsive outputs (`device-matrix.json`, `responsive-spec.md`, `responsive-report.md`)."""
+    snapshots = [normalize_snapshot(s, idx) for idx, s in enumerate(raw_snapshots)]
+    strategy = detect_layout_strategy(snapshots)
+    deep = build_responsive_intelligence(snapshots, strategy)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = {
+        'device-matrix.json': out_dir / 'device-matrix.json',
+        'responsive-spec.md': out_dir / 'responsive-spec.md',
+        'responsive-report.md': out_dir / 'responsive-report.md',
+    }
+    paths['device-matrix.json'].write_text(json.dumps(deep['deviceMatrix'], indent=2) + '\n', encoding='utf-8')
+    paths['responsive-spec.md'].write_text(deep['responsiveSpecMd'], encoding='utf-8')
+    paths['responsive-report.md'].write_text(deep['responsiveReportMd'], encoding='utf-8')
+    return paths
+
+
+def build_responsive_intelligence(snapshots: list[dict[str, Any]], strategy: dict[str, Any]) -> dict[str, Any]:
+    """Audit overflow, touch targets, sticky elements, orientation & device matrix (Phase 8)."""
+    matrix_rows: list[dict[str, Any]] = []
+    findings: list[dict[str, Any]] = []
+    for s in snapshots:
+        small_targets = [
+            t for t in (s.get('touchTargets') or [])
+            if isinstance(t, dict) and t.get('visible', True) and (int(t.get('width', 99)) < 24 or int(t.get('height', 99)) < 24)
+        ]
+        if s.get('horizontalOverflow'):
+            findings.append({
+                'evidenceId': s['evidenceId'],
+                'device': s['device'],
+                'severity': 'HIGH',
+                'category': 'horizontal_overflow',
+                'detail': f"scrollWidth exceeds viewport width {s['viewport']['width']}px",
+            })
+        if s['deviceClass'] in ('mobile', 'tablet') and small_targets:
+            findings.append({
+                'evidenceId': s['evidenceId'],
+                'device': s['device'],
+                'severity': 'MEDIUM',
+                'category': 'touch_target_too_small',
+                'detail': f"{len(small_targets)} interactive touch target(s) below 24x24px minimum",
+            })
+        for issue in s.get('layoutIssues') or []:
+            findings.append({
+                'evidenceId': s['evidenceId'],
+                'device': s['device'],
+                'severity': 'MEDIUM',
+                'category': 'reported_layout_issue',
+                'detail': str(issue),
+            })
+
+        matrix_rows.append({
+            'evidenceId': s['evidenceId'],
+            'device': s['device'],
+            'deviceClass': s['deviceClass'],
+            'browserEngine': s['browser'],
+            'viewport': s['viewport'],
+            'orientation': s.get('orientation', 'unknown'),
+            'captureSource': s['captureSource'],
+            'horizontalOverflow': bool(s.get('horizontalOverflow', False)),
+            'smallTouchTargetCount': len(small_targets),
+            'stickyElementCount': len(s.get('stickyElements') or []),
+            'sidebarBehavior': s.get('sidebarBehavior') or 'not_specified',
+            'navigationItemCount': len(s.get('navigationItems') or []),
+            'featureCount': len(s.get('availableFeatures') or []),
+        })
+
+    device_matrix = {
+        'schema': 'deepcloner-device-matrix/v1',
+        'generatedAt': datetime.now(timezone.utc).isoformat(),
+        'primaryStrategy': strategy['primaryStrategy'],
+        'resizeDesktopIsNotMobile': True,
+        'devices': matrix_rows,
+        'findings': findings,
+    }
+
+    spec_lines = [
+        '# Responsive & Adaptive Specification',
+        "",
+        f"- **Detected Layout Strategy**: `{strategy['primaryStrategy']}` (`{strategy['confidence']}`)",
+        f"- **Reason**: {strategy['reason']}",
+        '- **Non-Assumption Guarantee**: Mobile/tablet specs are derived solely from independent mobile/tablet snapshots.',
+        "",
+        '| Device | Class | Browser | Viewport | Orientation | Sticky Count | Nav Items | Source |',
+        '|---|---|---|---|---|---:|---:|---|',
+    ]
+    for row in matrix_rows:
+        vp = row['viewport']
+        spec_lines.append(
+            f"| `{row['device']}` | `{row['deviceClass']}` | `{row['browserEngine']}` | `{vp['width']}x{vp['height']}` | `{row['orientation']}` | {row['stickyElementCount']} | {row['navigationItemCount']} | `{row['captureSource']}` |"
+        )
+
+    rep_lines = [
+        '# Multi-Device Responsive Quality Report',
+        "",
+        f"- **Total Audited Snapshots**: {len(matrix_rows)}",
+        f"- **Total Responsive Findings**: {len(findings)}",
+        "",
+    ]
+    if findings:
+        rep_lines.append('## Detected Responsive Findings')
+        for f in findings:
+            rep_lines.append(f"- [`{f['severity']}`] `{f['device']}` (`{f['category']}`, `{f['evidenceId']}`): {f['detail']}")
+    else:
+        rep_lines.append('No horizontal overflow, undersized touch target, or layout defects detected in supplied snapshots.')
+
+    return {
+        'deviceMatrix': device_matrix,
+        'responsiveSpecMd': '\n'.join(spec_lines) + '\n',
+        'responsiveReportMd': '\n'.join(rep_lines) + '\n',
+    }
 
 
 def main(argv: list[str] | None = None) -> int:

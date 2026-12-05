@@ -1,0 +1,66 @@
+{
+  "schema": "deepcloner-benchmark-baseline/v1",
+  "recordedAt": "2026-12-05T02:58:00Z",
+  "commit": "b09c7bf998c2585ee945ee6704e6c5419a7ed13e",
+  "version": "1.6.1",
+  "automatedTests": {
+    "pytestCommand": ".venv\\Scripts\\python.exe -m pytest -v",
+    "passed": 111,
+    "failed": 0,
+    "subtestsPassed": 16,
+    "durationSeconds": 19.41
+  },
+  "existingBenchmarks": {
+    "saucedemoRegen": {
+      "path": "examples/01-saucedemo-regen",
+      "archetype": "ecommerce",
+      "passedScreens": 25,
+      "totalScreens": 25,
+      "qualityGateStatus": "PASS"
+    },
+    "nordicOps": {
+      "path": "examples/02-independent-website",
+      "archetype": "saas_dashboard",
+      "passedScreens": 9,
+      "totalScreens": 9,
+      "qualityGateStatus": "PASS"
+    },
+    "saucedemoHistorical": {
+      "path": "examples/01-saucedemo",
+      "status": "FROZEN_HISTORICAL_BASELINE",
+      "passedScreens": 2,
+      "totalScreens": 25
+    }
+  },
+  "archetypeCoverage": {
+    "covered": ["ecommerce", "saas_dashboard"],
+    "uncovered": [
+      "landing",
+      "corporate",
+      "authenticated_app",
+      "content_heavy",
+      "multilingual",
+      "responsive_adaptive",
+      "highly_interactive",
+      "complex_multi_route"
+    ],
+    "coveredCount": 2,
+    "totalArchetypes": 10
+  },
+  "capabilitiesPresentAtBaseline": {
+    "evidenceConfidenceEngine": "PARTIAL",
+    "intelligentDiscovery": "MISSING",
+    "interactionIntelligence": "PARTIAL",
+    "authAppIntelligence": "PARTIAL",
+    "networkApiIntelligence": "MISSING",
+    "designIntelligence": "MISSING",
+    "assetMediaIntelligence": "PARTIAL",
+    "multiDeviceIntelligence": "IMPLEMENTED",
+    "visualReconstructionRootCause": "PARTIAL",
+    "accessibilityPerformanceAnalyzer": "PARTIAL",
+    "architectureIntelligence": "MISSING",
+    "autonomousQaRepair": "PARTIAL",
+    "crossAgentRuntimeProtocol": "PARTIAL",
+    "unifiedOutputContract": "MISSING"
+  }
+}
